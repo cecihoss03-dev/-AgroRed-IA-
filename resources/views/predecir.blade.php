@@ -1,14 +1,19 @@
+{{--
+    Variables esperadas desde el controlador (PricePredictionController@index):
+    - $productos: Collection de objetos {id, name, image_url}
+    - $mercados: Collection de objetos {id, name}
+--}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Predicción - AgroRed-IA</title>
+    <title>Hacer Predicción · AgroRed-IA</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -20,244 +25,260 @@
                         body: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        eplum: {
-                            50:  '#f7f5fc',
-                            100: '#efe9fa',
-                            200: '#e0d4f5',
-                            300: '#c7b3ec',
-                            400: '#a685de',
-                            500: '#8657d1',
-                            600: '#7133c4',
-                            700: '#5c23a3',
-                            800: '#3e1670',
-                            900: '#2a0f4d',
+                        violet: {
+                            50:  '#F5F3FF', 100: '#EDE9FE', 200: '#DDD6FE', 300: '#C4B5FD',
+                            400: '#A78BFA', 500: '#8B5CF6', 600: '#7C3AED', 700: '#6D28D9',
+                            800: '#5B21B6', 900: '#4C1D95', 950: '#2E1065',
                         },
-                        eelectric: '#8B2FE0',
+                        fuchsia: { 400: '#E879F9', 500: '#D946EF', 600: '#C026D3' },
+                        alert: { 100: '#FCE7E3', 300: '#F0A48F', 500: '#DC5B3E', 600: '#B8462E' },
                     },
                     boxShadow: {
-                        soft: '0 10px 40px -12px rgba(93, 35, 163, 0.25)',
-                        glow: '0 0 0 4px rgba(139, 47, 224, 0.15), 0 8px 24px -8px rgba(139, 47, 224, 0.45)',
+                        card: '0 1px 2px rgba(46, 16, 101, 0.06), 0 10px 30px -14px rgba(76, 29, 149, 0.18)',
+                        glow: '0 10px 30px -8px rgba(124, 58, 237, 0.45)',
                     },
-                }
-            }
-        }
+                },
+            },
+        };
     </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; }
         .font-display { font-family: 'Sora', sans-serif; }
-        .sidebar { background: linear-gradient(160deg, #3e1670 0%, #7133c4 100%); }
-        .module-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            border-radius: 8px;
-            transition: all 0.2s;
-            color: white;
-            font-size: 14px;
-            font-weight: 500;
-            text-decoration: none;
-        }
-        .module-btn:hover { background: rgba(255,255,255,0.15); transform: translateX(4px); }
-        .module-btn.active { background: #8B2FE0; }
         [x-cloak] { display: none !important; }
-        @keyframes pulse-soft {
-            0%, 100% { opacity: 1; }
-            50% { opacity: .55; }
-        }
-        .animate-pulse-soft { animation: pulse-soft 1.6s ease-in-out infinite; }
-        .confidence-fill {
-            transition: width 900ms cubic-bezier(0.16, 1, 0.3, 1);
-        }
+
         @keyframes rise-in {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .rise-in { animation: rise-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .bg-road-line {
-            background-image: repeating-linear-gradient(
-                90deg,
-                rgba(255,255,255,0.6) 0px,
-                rgba(255,255,255,0.6) 24px,
-                transparent 24px,
-                transparent 48px
-            );
-        }
+        .rise-in { animation: rise-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     </style>
-
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-eplum-50 text-eplum-900 h-screen flex overflow-hidden">
+<body class="bg-[#F7F7FB] text-slate-900 antialiased" x-data="{ sidebarOpen: false }">
 
-<!-- Sidebar -->
-<div class="sidebar w-64 flex flex-col p-6 space-y-8">
-    <!-- Logo -->
-    <div>
-        <h1 class="text-2xl font-bold text-white font-display">
-            AgroRed<span style="color:#8B2FE0;">-IA</span>
-        </h1>
-        <p class="text-xs text-gray-300 mt-1">Predicción de precios agrícolas</p>
-    </div>
+<div class="min-h-screen lg:flex">
 
-    <!-- Módulos -->
-    <nav class="space-y-2">
-        <p class="text-xs font-semibold text-gray-300 uppercase tracking-wide px-2">Módulos</p>
-        <a href="{{ route('prediccion.index') }}" class="module-btn active">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
-            Hacer Predicción
-        </a>
-        <a href="{{ route('prediccion.historial') }}" class="module-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            Historial
-        </a>
-    </nav>
+    <div x-cloak x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false"
+         class="fixed inset-0 z-30 bg-violet-950/50 lg:hidden"></div>
 
-    <!-- Link a Dashboard -->
-    <div class="pt-4 border-t border-white/20">
-        <a href="{{ route('dashboard') }}" class="text-xs text-gray-300 hover:text-white transition">← Volver al Dashboard</a>
-    </div>
-</div>
+    {{-- Sidebar --}}
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+           class="fixed z-40 inset-y-0 left-0 w-64 flex flex-col shrink-0 transition-transform duration-300 lg:static lg:translate-x-0
+                  bg-gradient-to-br from-violet-950 via-violet-900 to-violet-800">
 
-<!-- Main Content -->
-<main class="flex-1 flex flex-col overflow-auto">
-    <!-- Header -->
-    <div class="bg-white border-b border-gray-200 px-8 py-6">
-        <h2 class="text-2xl font-bold text-gray-800">Calculadora de Predicción</h2>
-        <p class="text-sm text-gray-600 mt-1">Estima el precio futuro de tu producto según rutas y bloqueos</p>
-    </div>
+        <div class="px-6 pt-8 pb-6">
+            <p class="font-display font-extrabold text-white text-xl tracking-tight">
+                AgroRed<span class="bg-gradient-to-r from-fuchsia-400 to-violet-300 bg-clip-text text-transparent">-IA</span>
+            </p>
+            <p class="mt-1 text-xs text-violet-300">Predicción de precios agrícolas</p>
+        </div>
 
-    <!-- Content -->
-    <div class="flex-1 p-8 overflow-auto" x-data="prediccionForm()">
-        <div class="max-w-2xl">
+        <nav class="flex-1 px-4 pt-2">
+            <p class="px-2.5 mb-2 text-[11px] font-bold uppercase tracking-widest text-violet-400">Módulos</p>
 
-            {{-- Tarjeta del formulario --}}
-            <section class="bg-white/80 backdrop-blur rounded-3xl shadow-soft border border-eplum-100 p-6 md:p-8">
-                <form @submit.prevent="calcular">
+            <div class="space-y-1">
+                <a href="{{ url('/predecir') }}"
+                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition bg-white/10 text-white">
+                    <svg class="w-[18px] h-[18px] text-fuchsia-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z"/>
+                    </svg>
+                    Hacer Predicción
+                </a>
 
-                    <div class="grid gap-5 md:grid-cols-2">
-                        {{-- Producto --}}
-                        <div>
-                            <label for="producto" class="block text-sm font-semibold text-eplum-800 mb-1.5">
-                                Producto agrícola
-                            </label>
-                            <div class="relative">
-                                <select id="producto" x-model="form.producto" required
-                                    class="appearance-none w-full rounded-xl border border-eplum-200 bg-eplum-50/60 text-eplum-900 text-sm px-4 py-3 pr-10 focus:outline-none focus:ring-4 focus:ring-eelectric/15 focus:border-eelectric transition">
-                                    <option value="" disabled selected>Selecciona un producto</option>
-                                    <option value="papa_imilla">Papa Imilla</option>
-                                    <option value="tomate_perita">Tomate Perita</option>
-                                    <option value="mani_colorado">Maní Colorado</option>
-                                    <option value="cebolla_cabeza">Cebolla Cabeza</option>
-                                    <option value="maiz_choclo">Maíz Choclo</option>
-                                </select>
-                                <svg class="w-4 h-4 text-eplum-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                                </svg>
+                <a href="{{ url('/historial') }}"
+                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition text-violet-200 hover:bg-white/5 hover:text-white">
+                    <svg class="w-[18px] h-[18px] text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Historial
+                </a>
+
+                <a href="{{ url('/mapa') }}"
+                   class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition text-violet-200 hover:bg-white/5 hover:text-white">
+                    <svg class="w-[18px] h-[18px] text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                    </svg>
+                    Mapa de Rutas
+                </a>
+            </div>
+            <div class="pt-4 border-t border-white/20">
+                <a href="{{ route('dashboard') }}" class="text-xs text-gray-300 hover:text-white transition">← Volver al Dashboard</a>
+            </div>
+        </nav>
+
+    </aside>
+
+    {{-- Contenido --}}
+    <div class="flex-1 min-w-0 flex flex-col">
+
+        <header class="px-6 lg:px-10 pt-8 pb-6 bg-white border-b border-violet-100">
+            <div class="flex items-center gap-3">
+                <button @click="sidebarOpen = true" class="lg:hidden text-slate-600 shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div>
+                    <h1 class="font-display font-extrabold text-2xl text-slate-900">Hacer Predicción</h1>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Estima el precio de mañana considerando rutas, bloqueos y precios históricos.
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-6 lg:px-10 py-8">
+            <div class="max-w-2xl mx-auto" x-data="prediccionForm()">
+
+                {{-- Tarjeta del formulario --}}
+                <div class="bg-white rounded-2xl shadow-card border border-violet-100 p-6 md:p-8">
+                    <form @submit.prevent="calcular">
+                        <div class="grid gap-5 md:grid-cols-2">
+
+                            {{-- Producto --}}
+                            <div>
+                                <label for="producto" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Producto agrícola
+                                </label>
+                                <div class="relative">
+                                    <select id="producto" x-model="form.productoId" required
+                                        class="appearance-none w-full rounded-xl border border-violet-100 bg-violet-50/50 text-slate-900 text-sm px-4 py-3 pr-10
+                                               focus:outline-none focus:ring-4 focus:ring-violet-500/15 focus:border-violet-500 transition">
+                                        <option value="" disabled selected>Selecciona un producto</option>
+                                        @foreach ($productos as $producto)
+                                            <option value="{{ $producto->id }}">{{ $producto->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <svg class="w-4 h-4 text-violet-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+
+                                {{-- Foto dinámica del producto seleccionado --}}
+                                <div x-cloak x-show="productoSeleccionado?.image_url" x-transition class="mt-3">
+                                    <div class="w-full h-28 rounded-xl overflow-hidden border border-violet-100 bg-violet-50">
+                                        <img :src="productoSeleccionado?.image_url"
+                                             :alt="productoSeleccionado?.name"
+                                             class="w-full h-full object-cover"
+                                             loading="lazy">
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Mercado destino --}}
+                            <div>
+                                <label for="mercado" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Mercado de destino (Sucre)
+                                </label>
+                                <div class="relative">
+                                    <select id="mercado" x-model="form.mercadoId" required
+                                        class="appearance-none w-full rounded-xl border border-violet-100 bg-violet-50/50 text-slate-900 text-sm px-4 py-3 pr-10
+                                               focus:outline-none focus:ring-4 focus:ring-violet-500/15 focus:border-violet-500 transition">
+                                        <option value="" disabled selected>Selecciona un mercado</option>
+                                        @foreach ($mercados as $mercado)
+                                            <option value="{{ $mercado->id }}">{{ $mercado->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <svg class="w-4 h-4 text-violet-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
                             </div>
                         </div>
 
-                        {{-- Mercado destino --}}
-                        <div>
-                            <label for="mercado" class="block text-sm font-semibold text-eplum-800 mb-1.5">
-                                Mercado de destino (Sucre)
-                            </label>
-                            <div class="relative">
-                                <select id="mercado" x-model="form.mercado" required
-                                    class="appearance-none w-full rounded-xl border border-eplum-200 bg-eplum-50/60 text-eplum-900 text-sm px-4 py-3 pr-10 focus:outline-none focus:ring-4 focus:ring-eelectric/15 focus:border-eelectric transition">
-                                    <option value="" disabled selected>Selecciona un mercado</option>
-                                    <option value="mayorista_el_morro">Mercado Mayorista El Morro</option>
-                                    <option value="mercado_central">Mercado Central</option>
-                                    <option value="mercado_campesino">Mercado Campesino</option>
-                                    <option value="mercado_san_pedro">Mercado San Pedro</option>
-                                </select>
-                                <svg class="w-4 h-4 text-eplum-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
+                        <p x-cloak x-show="error" x-text="error" class="mt-4 text-sm text-alert-600 font-medium"></p>
 
-                    {{-- Error de validación / API --}}
-                    <p x-cloak x-show="error" x-text="error" class="mt-4 text-sm text-rose-600 font-medium"></p>
+                        <button type="submit" :disabled="cargando"
+                            class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl
+                                   bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-105
+                                   text-white font-semibold text-sm py-3.5 shadow-glow active:scale-[0.99]
+                                   disabled:opacity-70 disabled:cursor-not-allowed transition">
+                            <svg x-show="cargando" x-cloak class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                            <span x-text="cargando ? 'Analizando rutas y bloqueos…' : 'Calcular Predicción con IA'"></span>
+                        </button>
+                    </form>
+                </div>
 
-                    {{-- Botón de acción --}}
-                    <button type="submit" :disabled="cargando"
-                        class="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-eplum-600 to-eelectric text-white font-semibold text-sm py-3.5 shadow-glow hover:brightness-105 active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed transition">
-                        <svg x-show="cargando" x-cloak class="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                        </svg>
-                        <span x-text="cargando ? 'Analizando rutas y bloqueos…' : 'Calcular Predicción con IA'"></span>
-                    </button>
-                </form>
-            </section>
+                {{-- Panel de resultados --}}
+                <div x-cloak x-show="resultado" x-transition class="mt-6">
+                    <div class="rise-in bg-white rounded-2xl shadow-card border border-violet-100 overflow-hidden">
 
-            {{-- Panel de resultados --}}
-            <section x-cloak x-show="resultado" x-transition class="mt-6">
-                <div class="rise-in bg-white rounded-3xl shadow-soft border border-eplum-100 overflow-hidden">
-
-                    {{-- Precio destacado --}}
-                    <div class="bg-gradient-to-br from-eplum-700 to-eelectric px-6 md:px-8 py-8 text-center relative overflow-hidden">
-                        <div class="absolute inset-0 bg-road-line opacity-20"></div>
-                        <p class="relative text-eplum-100 text-xs font-semibold uppercase tracking-widest mb-2">
-                            Precio estimado en destino
-                        </p>
-                        <p class="relative font-display font-extrabold text-white text-5xl md:text-6xl tracking-tight">
-                            <span x-text="resultado?.predicted_price ?? '—'"></span>
-                            <span class="text-2xl md:text-3xl font-semibold text-eplum-100 align-top ml-1">Bs / Arroba</span>
-                        </p>
-                    </div>
-
-                    <div class="p-6 md:p-8">
-
-                        {{-- Medidor de confianza --}}
-                        <div class="mb-6">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-sm font-semibold text-eplum-800">Confianza del modelo</span>
-                                <span class="text-sm font-bold text-eelectric" x-text="confianzaPorcentaje + '%'"></span>
-                            </div>
-                            <div class="w-full h-2.5 rounded-full bg-eplum-100 overflow-hidden">
-                                <div class="confidence-fill h-full rounded-full"
-                                     :class="confianzaColor"
-                                     :style="`width: ${confianzaPorcentaje}%`"></div>
-                            </div>
-                            <p class="mt-1.5 text-xs text-eplum-500" x-text="confianzaEtiqueta"></p>
+                        {{-- Franja con foto del producto + precio destacado --}}
+                        <div class="relative bg-gradient-to-br from-violet-700 via-violet-600 to-fuchsia-600 px-6 md:px-8 py-8 text-center overflow-hidden">
+                            <template x-if="productoSeleccionado?.image_url">
+                                <img :src="productoSeleccionado.image_url"
+                                     class="absolute inset-0 w-full h-full object-cover opacity-20"
+                                     alt="">
+                            </template>
+                            <p class="relative text-violet-100 text-xs font-semibold uppercase tracking-widest mb-2">
+                                Precio estimado en destino
+                            </p>
+                            <p class="relative font-display font-extrabold text-white text-5xl md:text-6xl tracking-tight">
+                                <span x-text="resultado?.predicted_price ?? '—'"></span>
+                                <span class="text-xl md:text-2xl font-body font-medium text-violet-100 align-top ml-1">Bs / Arroba</span>
+                            </p>
                         </div>
 
-                        {{-- Explicación de la IA --}}
-                        <div class="relative rounded-2xl bg-eplum-50 border border-eplum-100 p-5 pl-6">
-                            <span class="absolute -left-0.5 top-5 bottom-5 w-1 rounded-full bg-gradient-to-b from-eplum-600 to-eelectric"></span>
-                            <div class="flex items-center gap-2 mb-2">
-                                <svg class="w-4 h-4 text-eelectric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5L12 2z"/>
-                                </svg>
-                                <span class="text-xs font-bold uppercase tracking-wide text-eplum-700">Análisis de bloqueos y rutas</span>
+                        <div class="p-6 md:p-8">
+
+                            {{-- Medidor de confianza --}}
+                            <div class="mb-6">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-semibold text-slate-700">Confianza del modelo</span>
+                                    <span class="text-sm font-bold text-violet-600" x-text="confianzaPorcentaje + '%'"></span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-violet-100 overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-700 ease-out"
+                                         :class="confianzaColor"
+                                         :style="`width: ${confianzaPorcentaje}%`"></div>
+                                </div>
+                                <p class="mt-1.5 text-xs text-slate-400" x-text="confianzaEtiqueta"></p>
                             </div>
-                            <blockquote class="text-sm leading-relaxed text-eplum-800" x-text="resultado?.explanation"></blockquote>
+
+                            {{-- Explicación de la IA --}}
+                            <div class="relative rounded-2xl bg-violet-50/60 border border-violet-100 p-5 pl-6">
+                                <span class="absolute -left-0.5 top-5 bottom-5 w-1 rounded-full bg-gradient-to-b from-violet-600 to-fuchsia-500"></span>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 shrink-0">
+                                        <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5L12 2z"/>
+                                        </svg>
+                                    </span>
+                                    <span class="text-xs font-bold uppercase tracking-wide text-violet-700">Análisis de bloqueos y rutas</span>
+                                </div>
+                                <blockquote class="text-sm leading-relaxed text-slate-700" x-text="resultado?.explanation"></blockquote>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </section>
 
-        </div>
+            </div>
+        </main>
     </div>
-</main>
+</div>
 
 <script>
+    // Catálogo de productos con foto, generado desde la base de datos (no hardcodeado)
+    const CATALOGO_PRODUCTOS = @json($productos);
+
     function prediccionForm() {
         return {
             form: {
-                producto: '',
-                mercado: '',
+                productoId: '',
+                mercadoId: '',
             },
             cargando: false,
             error: null,
             resultado: null,
+
+            get productoSeleccionado() {
+                if (!this.form.productoId) return null;
+                return CATALOGO_PRODUCTOS.find(p => p.id == this.form.productoId) ?? null;
+            },
 
             get confianzaPorcentaje() {
                 if (!this.resultado) return 0;
@@ -265,9 +286,9 @@
             },
             get confianzaColor() {
                 const p = this.confianzaPorcentaje;
-                if (p >= 75) return 'bg-eplum-600';
-                if (p >= 45) return 'bg-eelectric';
-                return 'bg-rose-400';
+                if (p >= 75) return 'bg-violet-600';
+                if (p >= 45) return 'bg-fuchsia-500';
+                return 'bg-alert-500';
             },
             get confianzaEtiqueta() {
                 const p = this.confianzaPorcentaje;
@@ -279,7 +300,7 @@
             async calcular() {
                 this.error = null;
 
-                if (!this.form.producto || !this.form.mercado) {
+                if (!this.form.productoId || !this.form.mercadoId) {
                     this.error = 'Selecciona un producto y un mercado de destino.';
                     return;
                 }
@@ -297,14 +318,14 @@
                             'X-Requested-With': 'XMLHttpRequest',
                         },
                         body: JSON.stringify({
-                            producto: this.form.producto,
-                            mercado: this.form.mercado,
+                            product_id: Number(this.form.productoId),
+                            market_point_id: Number(this.form.mercadoId),
                         }),
                     });
 
                     if (!response.ok) {
                         const errData = await response.json().catch(() => null);
-                        throw new Error(errData?.message ?? 'No se pudo calcular la predicción. Intenta nuevamente.');
+                        throw new Error(errData?.error ?? errData?.message ?? 'No se pudo calcular la predicción. Intenta nuevamente.');
                     }
 
                     const data = await response.json();

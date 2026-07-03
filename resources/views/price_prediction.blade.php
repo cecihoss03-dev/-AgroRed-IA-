@@ -63,6 +63,13 @@
         <div class="pt-4 border-t border-white/20">
             <a href="{{ route('dashboard') }}" class="text-xs text-gray-300 hover:text-white transition">← Volver al Dashboard</a>
         </div>
+
+        <div class="mt-auto pt-4">
+            <img src="{{ asset('images/dashboard/sucre.png') }}"
+                 alt="Sucre, Chuquisaca"
+                 class="h-56 w-full rounded-xl object-cover object-center opacity-95">
+            <p class="text-[11px] text-gray-300 mt-2">Sucre · Chuquisaca</p>
+        </div>
     </div>
 
     <!-- Main Content -->

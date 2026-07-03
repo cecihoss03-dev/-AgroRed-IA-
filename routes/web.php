@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PricePredictionController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\MapaController; // 
 
 // Raíz -> Dashboard (sin login)
 Route::get('/', function () {
@@ -20,3 +21,4 @@ Route::post('/predecir-json', [PricePredictionController::class, 'generate'])->n
 // Historial de predicciones
 Route::get('/historial', [HistoryController::class, 'index'])->name('prediccion.historial');
 Route::get('/prediccion/{id}', [HistoryController::class, 'show'])->name('prediccion.detalle');
+Route::get('/mapa', [MapaController::class, 'index']);
